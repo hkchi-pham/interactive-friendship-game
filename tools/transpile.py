@@ -209,8 +209,21 @@ def transpile(chapter_id, chapters_dir, out_dir):
     out.append("# ---- presentation hooks ----")
     out.append("# These are stubs. Override them in chapters/%s_overlay.rpy" % chapter_id)
     out.append("# with backgrounds, sprites, transitions and music.")
+    existing = set()
+    overlays_dir = os.path.join(ROOT, "renpy_game", "overlays")
+    if os.path.isdir(overlays_dir):
+        for filename in os.listdir(overlays_dir):
+            if filename.endswith(".rpy"):
+                with open(os.path.join(overlays_dir, filename), encoding="utf-8") as overlay:
+                    for line in overlay:
+                        line = line.strip()
+                        if line.startswith("label chapter_overlay_"):
+                            existing.add(line[len("label "):].split(":")[0].strip())
     for scene in chapter["scenes"]:
-        out.append("label chapter_overlay_%s:" % scene["scene_id"])
+        label = "chapter_overlay_%s" % scene["scene_id"]
+        if label in existing:
+            continue
+        out.append("label %s:" % label)
         out.append("    return")
     out.append("")
 
