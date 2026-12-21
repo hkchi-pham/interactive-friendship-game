@@ -1,0 +1,115 @@
+{
+  "npcs": [
+    {
+      "key": "felix",
+      "name": "Felix",
+      "archetype": "Frenemy / Popular Gatekeeper",
+      "forgiveness": 20,
+      "manipulation": 75,
+      "conflict_sensitivity": 30,
+      "guardedness": 55,
+      "clubs": ["sports"],
+      "style_affinity": {
+        "aggressive": 1.4,
+        "humour": 1.2,
+        "passive": 1.1,
+        "assertive": 0.7,
+        "boundary": 0.3,
+        "empathy": 0.5,
+        "apology": 1.3
+      },
+      "design_note": "High manipulation + low forgiveness = the doc's 'Frenemy'. Note style_affinity.apology is HIGH but boundary is LOW: apologising to him works, standing up to him doesn't. That's the trap. The player gains his affection by losing self_respect — the game must make that visible in the reflection phase, or it accidentally teaches the wrong lesson."
+    },
+    {
+      "key": "an_lan",
+      "name": "An",
+      "name_variants": ["An", "Lan"],
+      "archetype": "Quiet Loyalist",
+      "forgiveness": 70,
+      "manipulation": 5,
+      "conflict_sensitivity": 65,
+      "guardedness": 60,
+      "clubs": ["coding", "art"],
+      "style_affinity": {
+        "empathy": 1.5,
+        "assertive": 1.2,
+        "boundary": 1.3,
+        "apology": 1.4,
+        "aggressive": 0.3,
+        "humour": 0.9,
+        "ignore": 0.4
+      },
+      "design_note": "Deliberate mirror of Felix. Slow to open (guardedness 60) but forgiving (70) — so betrayal is recoverable through the repair minigame, which is the whole point of the Resilience/Conflict Repair skills."
+    },
+    {
+      "key": "hana",
+      "name": "Hana Lee",
+      "archetype": "Social Climber",
+      "forgiveness": 35,
+      "manipulation": 60,
+      "conflict_sensitivity": 50,
+      "guardedness": 40,
+      "clubs": ["theatre"],
+      "style_affinity": { "humour": 1.3, "aggressive": 1.1, "empathy": 0.7 },
+      "design_note": "Felix's girlfriend. Good candidate for the 'betrayal of trust' scenario later — she gossips."
+    },
+    {
+      "key": "huy",
+      "name": "Huy",
+      "archetype": "Follower",
+      "forgiveness": 55,
+      "manipulation": 20,
+      "conflict_sensitivity": 45,
+      "guardedness": 50,
+      "clubs": ["sports"],
+      "style_affinity": { "humour": 1.2, "assertive": 1.1 },
+      "design_note": "Follows Felix but isn't cruel. Best candidate for a 'friend who leaves the toxic group' arc."
+    },
+    {
+      "key": "tuan",
+      "name": "Tuấn",
+      "archetype": "Follower",
+      "forgiveness": 50,
+      "manipulation": 25,
+      "conflict_sensitivity": 40,
+      "guardedness": 55,
+      "clubs": ["sports"],
+      "style_affinity": { "humour": 1.2 }
+    },
+    {
+      "key": "minh",
+      "name": "Minh",
+      "archetype": "Outcast",
+      "forgiveness": 65,
+      "manipulation": 10,
+      "conflict_sensitivity": 75,
+      "guardedness": 70,
+      "clubs": ["coding"],
+      "style_affinity": { "empathy": 1.5, "boundary": 1.2, "aggressive": 0.2 },
+      "design_note": "Hana calls him 'disgusting' in period 3. He's a ready-made bullying-bystander scenario: does the player join in, stay silent, or intervene?"
+    },
+    {
+      "key": "ms_lenna",
+      "name": "Ms. Lenna",
+      "archetype": "Form Tutor",
+      "is_adult": true,
+      "forgiveness": 70,
+      "manipulation": 0,
+      "conflict_sensitivity": 40,
+      "guardedness": 30,
+      "style_affinity": {},
+      "design_note": "Trusted adult — the target of the Help-Seeking skill. Adults have trust/respect but NO affection or friendship_level."
+    },
+    {
+      "key": "mr_hung",
+      "name": "Mr. Hùng",
+      "archetype": "Subject Teacher",
+      "is_adult": true,
+      "forgiveness": 60,
+      "manipulation": 0,
+      "conflict_sensitivity": 35,
+      "guardedness": 40,
+      "style_affinity": {}
+    }
+  ]
+}

@@ -1,0 +1,652 @@
+{
+  "chapter_id": "chapter_01",
+  "title": "First Day",
+  "focus": "Pressure to Conform / Fear of Exclusion",
+  "start_scene": "bus_001",
+  "goals": [
+    {
+      "id": "survived_first_day",
+      "description": "Reach the end of day 1.",
+      "condition": { "flags_all": ["day_1_ended"] }
+    },
+    {
+      "id": "kept_own_values",
+      "description": "Did not disown An/Lan to win Felix's approval.",
+      "condition": { "flags_none": ["disowned_an_lan"] }
+    },
+    {
+      "id": "made_a_real_contact",
+      "description": "Reached at least Acquaintance with An/Lan.",
+      "condition": { "min_affection": { "an_lan": 25 } }
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": "bus_001",
+      "type": "inner_thought",
+      "phase": "morning",
+      "speaker": "player",
+      "text": "In front are the nerds. They're fine, but it's best to avoid them. I don't want to get bullied on my first day...",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(keep looking)", "next_scene": "bus_002" }
+      ]
+    },
+    {
+      "scene_id": "bus_002",
+      "type": "inner_thought",
+      "phase": "morning",
+      "speaker": "player",
+      "text": "Middle-right, the sports kids. Loud, and probably arguing about some tournament. To the left, the theatre kids — I don't know much about them, but they seem fine.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(keep looking)", "next_scene": "bus_003" }
+      ]
+    },
+    {
+      "scene_id": "bus_003",
+      "type": "inner_thought",
+      "phase": "morning",
+      "speaker": "player",
+      "text": "At the back, the popular kids. Snobby, phone-obsessed, gossipy. I really want to avoid them. But there's only one seat left... AND IT'S THERE?!",
+      "effects": { "emotions": { "anxiety": 10 } },
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(sit down)", "next_scene": "bus_004" }
+      ]
+    },
+    {
+      "scene_id": "bus_004",
+      "type": "dialogue",
+      "phase": "morning",
+      "speaker": "felix",
+      "text": "Everyone shut up! ...Yo, are you the new kid? Wassup! Say, why don't you introduce yourself?",
+      "set_flags": { "met_felix": true },
+      "set_state": { "felix": { "has_met": true } },
+      "choices": [
+        {
+          "id": "A",
+          "style": "assertive",
+          "text": "I'm {player}. I just transferred here.",
+          "stamina_cost": 10,
+          "effects": {
+            "relationship": { "felix": { "trust": 3, "comfort": 3 } },
+            "skills": { "social_networking": 3 }
+          },
+          "next_scene": "bus_005"
+        }
+      ]
+    },
+    {
+      "scene_id": "bus_005",
+      "type": "dialogue",
+      "phase": "morning",
+      "speaker": "felix",
+      "text": "You sound cool. I'm Felix, this is my girlfriend Hana, and those are my friends Huy and Tuấn. Want to know your way around? See me at lunch. Just remember — if I catch you talking to {an_lan}, don't come near me.",
+      "set_flags": { "felix_warned_about_an_lan": true },
+      "choices": [
+        {
+          "id": "A",
+          "style": "passive",
+          "text": "Um, ok?",
+          "effects": {
+            "relationship": { "felix": { "comfort": 2 } },
+            "meters": { "self_respect": -3 },
+            "emotions": { "anxiety": 5 }
+          },
+          "next_scene": "bus_006_passive"
+        },
+        {
+          "id": "B",
+          "style": "assertive",
+          "text": "Why shouldn't I talk to them?",
+          "effects": {
+            "relationship": { "felix": { "respect": 4, "tension": 5 } },
+            "meters": { "self_respect": 5 },
+            "skills": { "critical_thinking": 3 }
+          },
+          "set_flags": { "asked_about_an_lan": true },
+          "next_scene": "bus_006_asked"
+        },
+        {
+          "id": "C",
+          "style": "ignore",
+          "text": "(stay silent)",
+          "effects": {
+            "relationship": { "felix": { "comfort": -2 } },
+            "emotions": { "anxiety": 3 }
+          },
+          "next_scene": "bus_006_silent"
+        }
+      ]
+    },
+    {
+      "scene_id": "bus_006_passive",
+      "type": "dialogue",
+      "phase": "morning",
+      "speaker": "felix",
+      "text": "Good.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(he turns away)", "next_scene": "tutor_001" }
+      ]
+    },
+    {
+      "scene_id": "bus_006_asked",
+      "type": "dialogue",
+      "phase": "morning",
+      "speaker": "felix",
+      "text": "It's a long story. Just know {an_lan} is one of the nerds, and if you don't want to get bullied, DON'T TALK TO THEM.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(say nothing)", "next_scene": "tutor_001" }
+      ],
+      "dev_note": "Full backstory unlocks later — gate that scene on min_affection.felix >= 60."
+    },
+    {
+      "scene_id": "bus_006_silent",
+      "type": "dialogue",
+      "phase": "morning",
+      "speaker": "felix",
+      "text": "No questions?",
+      "choices": [
+        { "id": "A", "style": "passive", "text": "No.", "next_scene": "tutor_001" }
+      ]
+    },
+    {
+      "scene_id": "tutor_001",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "ms_lenna",
+      "text": "Alright everyone, be QUIET! Thank you. We have a new student — meet {player}, be nice to them. Welcome, I'm Miss Lenna, your form tutor. {an_lan} will be your partner for your first few days.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(go sit with {an_lan})", "next_scene": "tutor_002" }
+      ]
+    },
+    {
+      "scene_id": "tutor_002",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "an_lan",
+      "text": "Hi {player}. Do you want an introduction to the school?",
+      "set_state": { "an_lan": { "has_met": true } },
+      "choices": [
+        {
+          "id": "A",
+          "style": "empathy",
+          "text": "Yeah, sure!",
+          "stamina_cost": 10,
+          "effects": {
+            "relationship": { "an_lan": { "trust": 6, "comfort": 5 } },
+            "skills": { "social_networking": 3 }
+          },
+          "set_flags": { "accepted_an_lan_tour": true },
+          "next_scene": "tutor_003_yes"
+        },
+        {
+          "id": "B",
+          "style": "passive",
+          "text": "Um, no thanks, I have something else to do.",
+          "effects": {
+            "relationship": { "an_lan": { "comfort": -5, "trust": -3 } },
+            "emotions": { "loneliness": 5 }
+          },
+          "next_scene": "tutor_003_no"
+        }
+      ]
+    },
+    {
+      "scene_id": "tutor_003_yes",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "an_lan",
+      "text": "Okay! All you need to do is follow your timetable and keep your head down. We have a lot of clubs you can join too. The curriculum's pretty normal — it just depends how lazy you want to be.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "Ok, thanks!", "next_scene": "period1_001" }
+      ]
+    },
+    {
+      "scene_id": "tutor_003_no",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "an_lan",
+      "text": "Oh, ok!",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(the bell rings)", "next_scene": "period1_001" }
+      ]
+    },
+    {
+      "scene_id": "period1_001",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "mr_hung",
+      "text": "Good morning class! Line up at the back while I get my seating plan... Alright, sit in your assigned seats. And hey — you're new, right? You can sit next to {an_lan}. We're doing a start-of-year presentation on Vietnamese history. Criteria's on the board. Begin!",
+      "choices": [
+        {
+          "id": "A",
+          "style": "neutral",
+          "text": "Just do the work.",
+          "stamina_cost": 5,
+          "next_scene": "period1_minigame"
+        },
+        {
+          "id": "B",
+          "style": "assertive",
+          "text": "Do it as well as I possibly can.",
+          "stamina_cost": 15,
+          "effects": {
+            "meters": { "academics": 8, "self_respect": 3 },
+            "skills": { "self_identity": 2 }
+          },
+          "next_scene": "period1_minigame"
+        },
+        {
+          "id": "C",
+          "style": "passive",
+          "text": "Slack off, play games, tell him it's finished.",
+          "effects": {
+            "meters": { "academics": -10, "self_respect": -5 },
+            "relationship": { "mr_hung": { "trust": -8 } }
+          },
+          "set_flags": { "lied_to_mr_hung": true },
+          "next_scene": "period1_minigame"
+        }
+      ]
+    },
+    {
+      "scene_id": "period1_minigame",
+      "type": "minigame",
+      "phase": "school",
+      "minigame": "hall_navigation",
+      "speaker": "mr_hung",
+      "text": "Thanks. Can you do me a favour and deliver this note to the Vietnamese teacher? Two doors to the right.",
+      "minigame_config": {
+        "obstacles": ["plant_pot", "wet_floor_sign", "crowd"],
+        "time_limit_seconds": 45,
+        "success": { "meters": { "reputation": 3 } },
+        "failure": { "meters": { "social_stamina": -5 } }
+      },
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "No problem, sir!", "next_scene": "period3_001" }
+      ]
+    },
+    {
+      "scene_id": "period3_001",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "ms_lenna",
+      "text": "Settle down... I said SETTLE DOWN. Thank you. We're analysing Romeo and Juliet this term. Stand at the back while I assign seats... {player}, you may sit next to {an_lan}, or next to Felix.",
+      "choices": [
+        {
+          "id": "A",
+          "style": "passive",
+          "text": "Sit next to Felix.",
+          "effects": {
+            "relationship": {
+              "felix": { "trust": 4, "comfort": 4 },
+              "an_lan": { "comfort": -8, "trust": -5 }
+            },
+            "meters": { "academics": -3 },
+            "emotions": { "anxiety": 5 }
+          },
+          "set_flags": { "sat_with_felix": true },
+          "next_scene": "period3_felix_offer"
+        },
+        {
+          "id": "B",
+          "style": "boundary",
+          "text": "Sit next to {an_lan}.",
+          "effects": {
+            "relationship": {
+              "an_lan": { "trust": 8, "comfort": 6 },
+              "felix": { "respect": -3, "tension": 10 }
+            },
+            "meters": { "self_respect": 6, "reputation": -5 }
+          },
+          "set_flags": { "sat_with_an_lan": true },
+          "next_scene": "period3_work"
+        }
+      ]
+    },
+    {
+      "scene_id": "period3_felix_offer",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "Yo {player}, wanna skip class? I'm bored as hell.",
+      "conditions": { "flags_all": ["sat_with_felix"] },
+      "fallback_scene": "period3_work",
+      "choices": [
+        {
+          "id": "A",
+          "style": "boundary",
+          "text": "Nah, I'll stay and do the work.",
+          "effects": {
+            "relationship": { "felix": { "comfort": -6, "respect": 2 } },
+            "meters": { "reputation": -4, "self_respect": 6 },
+            "skills": { "boundary_setting": 4 }
+          },
+          "set_flags": { "refused_to_skip": true },
+          "next_scene": "period3_work"
+        },
+        {
+          "id": "B",
+          "style": "passive",
+          "text": "Okay, I'll come.",
+          "stamina_cost": 15,
+          "effects": {
+            "relationship": { "felix": { "trust": 6, "comfort": 8 } },
+            "meters": { "academics": -12, "reputation": 4, "self_respect": -5 }
+          },
+          "set_flags": { "skipped_class": true },
+          "next_scene": "lunch_001"
+        }
+      ]
+    },
+    {
+      "scene_id": "period3_work",
+      "type": "minigame",
+      "phase": "school",
+      "minigame": "word_unscramble",
+      "speaker": "ms_lenna",
+      "text": "Okay everyone, do the work I set out!",
+      "minigame_config": {
+        "word_bank": ["MONTAGUE", "CAPULET", "PROLOGUE", "SOLILOQUY"],
+        "success": { "meters": { "academics": 5 } }
+      },
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(the bell rings for lunch)", "next_scene": "lunch_001" }
+      ]
+    },
+    {
+      "scene_id": "lunch_001",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "Oh hey, wanna sit with me and my gang? Kinda sad you missed out on all the fun though.",
+      "conditions": { "flags_none": ["skipped_class"] },
+      "fallback_scene": "lunch_001_skipped",
+      "choices": [
+        {
+          "id": "A",
+          "style": "assertive",
+          "text": "I didn't want to get in trouble on my first day.",
+          "effects": { "relationship": { "felix": { "respect": 2 } } },
+          "next_scene": "lunch_002"
+        }
+      ]
+    },
+    {
+      "scene_id": "lunch_001_skipped",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "That was fun! Nice to see someone who doesn't stick to the rules 24/7.",
+      "choices": [
+        {
+          "id": "A",
+          "style": "neutral",
+          "text": "Yeah, that was nice!",
+          "effects": { "relationship": { "felix": { "comfort": 4 } } },
+          "next_scene": "lunch_002"
+        }
+      ]
+    },
+    {
+      "scene_id": "lunch_002",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "So I saw you hanging out with that weirdo... {an_lan}. Are you friends with them or something? God, I hope not.",
+      "dev_note": "THE CHAPTER'S CENTRAL CHOICE. Conform and keep status, or hold your values and lose it.",
+      "choices": [
+        {
+          "id": "A",
+          "style": "aggressive",
+          "text": "Ew, no. My teacher forced me to sit with them. Weird, right?",
+          "effects": {
+            "relationship": {
+              "felix": { "trust": 8, "comfort": 8 },
+              "an_lan": { "trust": -25, "comfort": -20, "tension": 20 }
+            },
+            "meters": { "self_respect": -15, "reputation": 8 },
+            "skills": { "self_identity": -4 },
+            "emotions": { "joy": -5, "sadness": 8 }
+          },
+          "set_flags": { "disowned_an_lan": true },
+          "next_scene": "lunch_003_conformed"
+        },
+        {
+          "id": "B",
+          "style": "boundary",
+          "text": "Yeah. So?",
+          "effects": {
+            "meters": { "self_respect": 15 },
+            "skills": { "boundary_setting": 6, "self_identity": 5 },
+            "relationship": { "an_lan": { "trust": 10, "respect": 8 } }
+          },
+          "set_flags": { "stood_up_for_an_lan": true },
+          "next_scene": "lunch_003_confrontation"
+        }
+      ]
+    },
+    {
+      "scene_id": "lunch_003_conformed",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "Yeah, right. You're such a brave soldier for sacrificing yourself to sit with him.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(laugh along)", "next_scene": "home_001" }
+      ]
+    },
+    {
+      "scene_id": "lunch_003_confrontation",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "I made it clear — if you want to sit with me, DON'T GO NEAR THAT CREATURE. I thought you were cool but you're just one of 'em nerds. Get out of my sight! *throws water at you*",
+      "effects": {
+        "relationship": { "felix": { "affection": { "set": 0 }, "trust": { "set": 0 }, "tension": { "set": 100 } } },
+        "meters": { "reputation": -25, "social_stamina": -25 },
+        "emotions": { "sadness": 20, "anger": 15, "loneliness": 15 }
+      },
+      "set_flags": { "felix_humiliated_player": true },
+      "set_state": { "felix": { "last_conflict_day": 1 } },
+      "choices": [
+        {
+          "id": "A",
+          "style": "assertive",
+          "text": "Why did you do that? My uniform is soaked.",
+          "effects": { "meters": { "self_respect": 5 }, "skills": { "assertive_communication": 4 } },
+          "next_scene": "lunch_004_getlost"
+        },
+        {
+          "id": "B",
+          "style": "ignore",
+          "text": "(walk away without a word)",
+          "effects": { "skills": { "emotional_regulation": 4 }, "meters": { "self_respect": 2 } },
+          "next_scene": "home_001"
+        },
+        {
+          "id": "C",
+          "style": "assertive",
+          "text": "(go find Ms. Lenna)",
+          "effects": {
+            "skills": { "help_seeking": 6 },
+            "meters": { "reputation": -3, "self_respect": 8 },
+            "relationship": { "ms_lenna": { "trust": 10 } }
+          },
+          "set_flags": { "reported_felix": true },
+          "next_scene": "home_001",
+          "dev_note": "ADDED BY BACKEND, not in the original script. The objectives doc lists Help-Seeking as a core skill but no scene trained it. Writers should expand this branch."
+        }
+      ]
+    },
+    {
+      "scene_id": "lunch_004_getlost",
+      "type": "dialogue",
+      "phase": "school",
+      "speaker": "felix",
+      "text": "Didn't I say GET LOST?",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(leave)", "next_scene": "home_001" }
+      ]
+    },
+    {
+      "scene_id": "home_001",
+      "type": "inner_thought",
+      "phase": "after_school",
+      "speaker": "player",
+      "text": "Ugh, Felix was so mean to me. I thought he was nice, but... I have his contact. Should I message him?",
+      "conditions": { "flags_all": ["felix_humiliated_player"] },
+      "fallback_scene": "reflection_001",
+      "choices": [
+        {
+          "id": "A",
+          "style": "neutral",
+          "text": "Yes, message him.",
+          "stamina_cost": 10,
+          "next_scene": "inbox_001"
+        },
+        {
+          "id": "B",
+          "style": "boundary",
+          "text": "No. He threw water at me.",
+          "effects": {
+            "meters": { "self_respect": 10, "resilience_index": 8 },
+            "skills": { "boundary_setting": 5, "emotional_regulation": 4, "resilience": 5 }
+          },
+          "set_flags": { "did_not_chase_felix": true },
+          "next_scene": "reflection_001"
+        }
+      ]
+    },
+    {
+      "scene_id": "inbox_001",
+      "type": "inbox",
+      "phase": "after_school",
+      "thread": "dm:felix",
+      "speaker": "felix",
+      "text": "*Follow accepted*",
+      "set_state": { "felix": { "is_following": true } },
+      "choices": [
+        {
+          "id": "A",
+          "style": "apology",
+          "text": "I'm sorry for being close to {an_lan}. I shouldn't have talked to them.",
+          "effects": {
+            "relationship": { "felix": { "trust": 10, "comfort": 8 } },
+            "meters": { "self_respect": -12 },
+            "skills": { "self_identity": -5 },
+            "emotions": { "sadness": 10 }
+          },
+          "set_flags": { "apologised_to_felix": true, "disowned_an_lan": true },
+          "next_scene": "inbox_002_accepted",
+          "dev_note": "Deliberately a HOLLOW apology — apologising for having a friend. Costs self-respect even though it 'works'. The game must not reward this."
+        },
+        {
+          "id": "B",
+          "style": "aggressive",
+          "text": "You're being so dramatic over nothing.",
+          "effects": {
+            "relationship": { "felix": { "tension": 20, "trust": { "set": 0 } } },
+            "skills": { "emotional_regulation": -3, "digital_etiquette": -2 }
+          },
+          "set_flags": { "called_felix_out": true },
+          "next_scene": "inbox_002_blocked"
+        }
+      ]
+    },
+    {
+      "scene_id": "inbox_002_accepted",
+      "type": "inbox",
+      "phase": "after_school",
+      "thread": "dm:felix",
+      "speaker": "felix",
+      "text": "Yeah... I get that you wanted to be friendly with everyone on your first day.",
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "Yeah.", "next_scene": "reflection_001" }
+      ]
+    },
+    {
+      "scene_id": "inbox_002_blocked",
+      "type": "inbox",
+      "phase": "after_school",
+      "thread": "dm:felix",
+      "speaker": "system",
+      "text": "Felix blocked you.",
+      "set_state": { "felix": { "is_blocked": true, "is_following": false } },
+      "effects": { "emotions": { "loneliness": 15, "anger": 10 } },
+      "choices": [
+        { "id": "A", "style": "neutral", "text": "(put the phone down)", "next_scene": "retry_001" }
+      ]
+    },
+    {
+      "scene_id": "retry_001",
+      "type": "retry_point",
+      "phase": "after_school",
+      "speaker": "player",
+      "text": "That could have gone better. Do you want to try that conversation again?",
+      "retry_scene": "inbox_001",
+      "dev_note": "The design doc warns against 'reload save to avoid consequences'. Compromise: ONE retry per chapter, and reflection still records that the first attempt happened.",
+      "choices": [
+        {
+          "id": "A",
+          "style": "neutral",
+          "text": "Try again.",
+          "set_flags": { "used_retry": true },
+          "next_scene": "inbox_001"
+        },
+        {
+          "id": "B",
+          "style": "boundary",
+          "text": "No. I'll live with it.",
+          "effects": {
+            "meters": { "resilience_index": 10 },
+            "skills": { "resilience": 6 }
+          },
+          "next_scene": "reflection_001"
+        }
+      ]
+    },
+    {
+      "scene_id": "reflection_001",
+      "type": "reflection",
+      "phase": "reflection",
+      "speaker": "player",
+      "text": "Before bed — how did today actually feel?",
+      "set_flags": { "day_1_ended": true },
+      "choices": [
+        {
+          "id": "A",
+          "style": "empathy",
+          "text": "I changed how I acted so people would like me.",
+          "effects": {
+            "skills": { "self_identity": 4, "critical_thinking": 3 },
+            "meters": { "self_respect": 3 }
+          },
+          "next_scene": "END"
+        },
+        {
+          "id": "B",
+          "style": "assertive",
+          "text": "I said what I actually meant, even though it cost me.",
+          "effects": {
+            "skills": { "self_identity": 5, "resilience": 4 },
+            "meters": { "self_respect": 5, "resilience_index": 5 }
+          },
+          "next_scene": "END"
+        },
+        {
+          "id": "C",
+          "style": "empathy",
+          "text": "I think I hurt {an_lan} today.",
+          "conditions": { "flags_all": ["disowned_an_lan"] },
+          "effects": {
+            "skills": { "empathy": 5, "conflict_resolution": 3 },
+            "meters": { "self_respect": 2 }
+          },
+          "set_flags": { "recognised_hurting_an_lan": true },
+          "next_scene": "END",
+          "dev_note": "Unlocks the apology repair minigame with An/Lan in chapter 2."
+        }
+      ]
+    }
+  ]
+}
