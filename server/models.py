@@ -1,12 +1,7 @@
-"""
-Playtest telemetry + optional cloud saves.
 
-NOTE: these tables intentionally do NOT mirror the game state field-for-field.
-The game's source of truth is the state dict inside the Ren'Py save. Duplicating
-every meter as a column would mean a migration every time Member 1 adds one.
-So state is stored as JSON, and only the fields we want to QUERY get columns.
-"""
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, JSON, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, JSON, ForeignKey, UniqueConstraint
+from sqlalchemy.orm import relationship
+
 from sqlalchemy.sql import func
 
 from server.database import Base
@@ -46,10 +41,22 @@ class SessionSnapshot(Base):
 
 
 class CloudSave(Base):
-    """Only needed if you ship a web build. Ignore otherwise."""
     __tablename__ = "cloud_saves"
+    __table_args__ = (UniqueConstraint("user_id", "slot", name="uq_user_slot"),)
     id = Column(Integer, primary_key=True, index=True)
-    player_key = Column(String, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
     slot = Column(String, default="auto")
     game_state = Column(JSON, default=dict)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    user = relationship("User", back_populates="saves")
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    saves = relationship("CloudSave", back_populates="user")
+
+    

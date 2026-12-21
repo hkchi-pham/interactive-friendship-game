@@ -159,32 +159,95 @@ def scene_choices(chapter_id: str, scene_id: str, db: Session = Depends(get_db))
     return {"scene_id": scene_id, "n": len(rows), "picks": dict(counts)}
 
 
-# ---------- optional cloud save ----------
+# ---------- accounts ----------
+import hashlib
+import hmac
+import secrets
+import time
+import base64
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
+bearer = HTTPBearer()
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
+TOKEN_SECONDS = 60 * 60 * 24 * 7
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200_000)
+    return "%s$%s" % (salt, digest.hex())
+
+def check_password(password: str, stored: str) -> bool:
+    salt, digest = stored.split("$", 1)
+    again = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200_000)
+    return hmac.compare_digest(again.hex(), digest)
+
+def make_token(user_id: int) -> str:
+    payload = "%d:%d" % (user_id, int(time.time()) + TOKEN_SECONDS)
+    sig = hmac.new(SECRET_KEY.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return base64.urlsafe_b64encode(("%s:%s" % (payload, sig)).encode()).decode()
+
+def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)):
+    try: 
+        token = creds.credentials
+        user_id, expires, sig = base64.urlsafe_b64decode(token).decode().split(":")
+        payload = "%s:%s" % (user_id, expires)
+        good = hmac.new(SECRET_KEY.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, good) or int(expires) < time.time():
+            raise ValueError
+    except Exception:
+        raise HTTPException(status_code=401, detail="Please log in again")
+    user = db.get(models.User, int(user_id))
+    if not user:
+        raise HTTPException(status_code=401, detail="Please log in again")
+    return user
+
+class AccountIn(BaseModel):
+    username: str
+    password: str
+
+@app.post("/register")
+def register(body: AccountIn, db: Session = Depends(get_db)):
+    username = body.username.strip().lower()
+    if len(username) < 3 or len(body.password) < 6:
+        raise HTTPException(status_code=400, detail="Username needs 3+ characters, password 6+")
+    if db.query(models.User).filter_by(username=username).first():
+        raise HTTPException(status_code=409, detail="That username is taken")
+    user = models.User(username=username, password_hash=hash_password(body.password))
+    db.add(user)
+    db.commit()
+    return {"token": make_token(user.id), "username": user.username}
+
+@app.post("/login")
+def login(body: AccountIn, db: Session = Depends(get_db)):
+    user = db.query(models.User).filter_by(username=body.username.strip().lower()).first()
+    if not user or not check_password(body.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Wrong username or password")
+    return {"token": make_token(user.id), "username": user.username}
+
+# ------------ cloud saves (one per user per slot) ---------------
 class SaveIn(BaseModel):
-    player_key: str
     slot: str = "auto"
     game_state: Dict[str, Any]
 
 
 @app.post("/saves")
-def put_save(body: SaveIn, db: Session = Depends(get_db)):
+def put_save(body: SaveIn, user=Depends(current_user), db: Session = Depends(get_db)):
     problems = st.validate_state(body.game_state)
     if problems:
         raise HTTPException(status_code=400, detail={"state_problems": problems})
-    row = db.query(models.CloudSave).filter_by(
-        player_key=body.player_key, slot=body.slot).first()
+    row = db.query(models.CloudSave).filter_by(user_id=user.id, slot=body.slot).first()
     if row:
         row.game_state = body.game_state
     else:
-        db.add(models.CloudSave(**body.model_dump()))
+        db.add(models.CloudSave(user_id=user.id, slot=body.slot, game_state=body.game_state))
     db.commit()
     return {"ok": True}
 
 
-@app.get("/saves/{player_key}/{slot}")
-def get_save(player_key: str, slot: str, db: Session = Depends(get_db)):
-    row = db.query(models.CloudSave).filter_by(player_key=player_key, slot=slot).first()
+@app.get("/saves/{slot}")
+def get_save(slot: str, user=Depends(current_user), db: Session = Depends(get_db)):
+    row = db.query(models.CloudSave).filter_by(user_id=user.id, slot=slot).first()
     if not row:
         raise HTTPException(status_code=404, detail="No save")
     return row.game_state
