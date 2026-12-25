@@ -5,3 +5,4 @@ venv/
 *.db
 .pytest_cache/
 renpy_game/generated/
+server/secret.key

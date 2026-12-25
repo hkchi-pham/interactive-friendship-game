@@ -59,4 +59,6 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     saves = relationship("CloudSave", back_populates="user")
 
-    
+class Admin(Base):
+    __tablename__ = "admins"
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)

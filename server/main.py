@@ -3,7 +3,7 @@ import os
 import sys
 from collections import Counter
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -17,6 +17,9 @@ from engine import state as st
 from engine import effects_engine as fx
 from server.database import Base, db_engine, get_db
 from server import models
+from server.auth import (
+    check_password, current_user, hash_password, login_guard, make_token, require_admin,
+)
 
 Base.metadata.create_all(bind=db_engine)
 
@@ -31,7 +34,7 @@ def health():
 
 # ---------- authoring ----------
 
-@app.get("/authoring/chapters")
+@app.get("/authoring/chapters", dependencies=[Depends(require_admin)])
 def list_chapters():
     directory = de.CHAPTERS_DIR
     out = []
@@ -50,24 +53,24 @@ def list_chapters():
     return out
 
 
-@app.get("/authoring/validate/{chapter_id}")
+@app.get("/authoring/validate/{chapter_id}", dependencies=[Depends(require_admin)])
 def validate(chapter_id: str):
     chapter = de.load_chapter(chapter_id, use_cache=False)
     return {"chapter_id": chapter_id, "problems": de.validate_chapter(chapter)}
 
 
-@app.get("/authoring/validate-npcs")
+@app.get("/authoring/validate-npcs", dependencies=[Depends(require_admin)])
 def validate_npcs():
     return {"problems": npc_data.validate_npcs(force := True) if False else npc_data.validate_npcs()}
 
 
-@app.get("/authoring/npcs")
+@app.get("/authoring/npcs", dependencies=[Depends(require_admin)])
 def npcs():
     loaded = npc_data.load_npcs(force=True)
     return [npc_data.compatibility_report(k, loaded) for k in loaded]
 
 
-@app.get("/authoring/skill-coverage/{chapter_id}")
+@app.get("/authoring/skill-coverage/{chapter_id}", dependencies=[Depends(require_admin)])
 def skill_coverage(chapter_id: str):
     """
     Which of the 11 skills does this chapter actually train? A skill with zero
@@ -136,7 +139,7 @@ def snapshot(body: SnapshotIn, db: Session = Depends(get_db)):
     return {"ok": True}
 
 
-@app.get("/telemetry/style-distribution")
+@app.get("/telemetry/style-distribution", dependencies=[Depends(require_admin)])
 def style_distribution(db: Session = Depends(get_db)):
     """
     What styles are players actually choosing? If real playtesters overwhelmingly
@@ -152,7 +155,7 @@ def style_distribution(db: Session = Depends(get_db)):
     }
 
 
-@app.get("/telemetry/scene-choices/{chapter_id}/{scene_id}")
+@app.get("/telemetry/scene-choices/{chapter_id}/{scene_id}", dependencies=[Depends(require_admin)])
 def scene_choices(chapter_id: str, scene_id: str, db: Session = Depends(get_db)):
     rows = db.query(models.ChoiceLog).filter_by(chapter_id=chapter_id, scene_id=scene_id).all()
     counts = Counter(r.choice_id for r in rows)
@@ -160,47 +163,6 @@ def scene_choices(chapter_id: str, scene_id: str, db: Session = Depends(get_db))
 
 
 # ---------- accounts ----------
-import hashlib
-import hmac
-import secrets
-import time
-import base64
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-
-bearer = HTTPBearer()
-
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
-TOKEN_SECONDS = 60 * 60 * 24 * 7
-
-def hash_password(password: str) -> str:
-    salt = secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200_000)
-    return "%s$%s" % (salt, digest.hex())
-
-def check_password(password: str, stored: str) -> bool:
-    salt, digest = stored.split("$", 1)
-    again = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200_000)
-    return hmac.compare_digest(again.hex(), digest)
-
-def make_token(user_id: int) -> str:
-    payload = "%d:%d" % (user_id, int(time.time()) + TOKEN_SECONDS)
-    sig = hmac.new(SECRET_KEY.encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return base64.urlsafe_b64encode(("%s:%s" % (payload, sig)).encode()).decode()
-
-def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)):
-    try: 
-        token = creds.credentials
-        user_id, expires, sig = base64.urlsafe_b64decode(token).decode().split(":")
-        payload = "%s:%s" % (user_id, expires)
-        good = hmac.new(SECRET_KEY.encode(), payload.encode(), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(sig, good) or int(expires) < time.time():
-            raise ValueError
-    except Exception:
-        raise HTTPException(status_code=401, detail="Please log in again")
-    user = db.get(models.User, int(user_id))
-    if not user:
-        raise HTTPException(status_code=401, detail="Please log in again")
-    return user
 
 class AccountIn(BaseModel):
     username: str
@@ -219,10 +181,15 @@ def register(body: AccountIn, db: Session = Depends(get_db)):
     return {"token": make_token(user.id), "username": user.username}
 
 @app.post("/login")
-def login(body: AccountIn, db: Session = Depends(get_db)):
-    user = db.query(models.User).filter_by(username=body.username.strip().lower()).first()
+def login(body: AccountIn, request: Request, db: Session = Depends(get_db)):
+    username = body.username.strip().lower()
+    address = request.client.host if request.client else "unknown"
+
+    login_guard.start_attempt(username, address)
+    user = db.query(models.User).filter_by(username=username).first()
     if not user or not check_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Wrong username or password")
+    login_guard.succeeded(username, address)
     return {"token": make_token(user.id), "username": user.username}
 
 # ------------ cloud saves (one per user per slot) ---------------
